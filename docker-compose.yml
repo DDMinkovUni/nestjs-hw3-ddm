@@ -1,0 +1,24 @@
+# Starts MongoDB for local development:  docker compose up -d
+# The app connects with MONGODB_URI from .env (mongodb://localhost:27017/cinema).
+#
+# A single mongod, no replica set: the service never needs multi-document
+# transactions, because a booking changes exactly one showing document
+# (see README, "Why seats and bookings live inside the showing").
+services:
+  mongo:
+    image: mongo:8
+    container_name: cinema-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      # Data survives "docker compose down". To wipe it: docker compose down -v
+      - cinema-mongodata:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cinema-mongodata:
